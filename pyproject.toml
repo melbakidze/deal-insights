@@ -1,0 +1,10 @@
+[tool.pytest.ini_options]
+pythonpath = ["DealAgent", "DealInsightsApi"]
+testpaths = ["DealAgent/tests", "DealInsightsApi/tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.mypy]
+mypy_path = "DealAgent:DealInsightsApi"
+explicit_package_bases = true
