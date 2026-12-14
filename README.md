@@ -1,6 +1,6 @@
-# python-interview-tools
+# deal-insights
 
-Two small Python tools for .NET-to-Python interview prep (agentic AI + REST), as a Visual Studio solution (`PythonInterviewTools.sln`, needs the *Python development* workload).
+Two small Python tools for querying deal data with an LLM agent and exposing it over REST, as a Visual Studio solution (`DealInsights.sln`, needs the *Python development* workload).
 
 | Project | What it is |
 |---|---|
