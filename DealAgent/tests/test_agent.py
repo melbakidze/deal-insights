@@ -41,6 +41,7 @@ def test_run_calls_tool_then_answers(monkeypatch):
         chat=SimpleNamespace(completions=SimpleNamespace(create=lambda **_: next(replies)))
     )
     monkeypatch.setattr(agent, "get_client", lambda: fake)
+    monkeypatch.setattr(agent, "get_model", lambda: "test-model")
     assert agent.run("biggest deal?") == "Delta Energy"
 
 
@@ -53,4 +54,5 @@ def test_run_stops_after_max_steps(monkeypatch):
         chat=SimpleNamespace(completions=SimpleNamespace(create=lambda **_: looping))
     )
     monkeypatch.setattr(agent, "get_client", lambda: fake)
+    monkeypatch.setattr(agent, "get_model", lambda: "test-model")
     assert agent.run("loop forever") == "Too many steps"

@@ -9,15 +9,16 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
+from llm_config import load_config
 from openai import OpenAI
 from openai.types.chat import ChatCompletionToolParam
 
-MODEL = "gpt-4o-mini"
 MAX_STEPS = 5  # guard against endless agent loops
 DEALS_PATH = Path(__file__).parent / "deals.csv"  # columns: name, sector, amount, year
 
 _df: pd.DataFrame | None = None
 _client: OpenAI | None = None
+_model: str | None = None
 
 
 def get_deals() -> pd.DataFrame:
@@ -28,11 +29,19 @@ def get_deals() -> pd.DataFrame:
 
 
 def get_client() -> OpenAI:
-    # Created lazily so importing this module does not require OPENAI_API_KEY.
-    global _client
+    # Created lazily so importing this module needs no credentials.
+    global _client, _model
     if _client is None:
-        _client = OpenAI()
+        cfg = load_config()
+        _client = OpenAI(base_url=cfg.base_url, api_key=cfg.api_key)
+        _model = cfg.model
     return _client
+
+
+def get_model() -> str:
+    get_client()
+    assert _model is not None
+    return _model
 
 
 def top_deals(n: int = 5) -> str:
@@ -87,7 +96,9 @@ def execute_tool(name: str, raw_arguments: str | None) -> str:
 def run(question: str) -> str:
     messages: list[Any] = [{"role": "user", "content": question}]
     for _ in range(MAX_STEPS):
-        resp = get_client().chat.completions.create(model=MODEL, messages=messages, tools=SCHEMAS)
+        resp = get_client().chat.completions.create(
+            model=get_model(), messages=messages, tools=SCHEMAS
+        )
         msg = resp.choices[0].message
         if not msg.tool_calls:
             return msg.content or ""

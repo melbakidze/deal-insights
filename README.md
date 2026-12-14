@@ -13,7 +13,7 @@ Two small Python tools for querying deal data with an LLM agent and exposing it 
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-$env:OPENAI_API_KEY = "sk-..."   # only needed for real LLM calls; tests mock it
+# LLM provider (default: github, free). Tests mock the LLM.
 ```
 
 Visual Studio picks up `.venv` automatically (both projects reference it).
@@ -37,5 +37,16 @@ mypy DealAgent DealInsightsApi
 
 ```powershell
 docker build -f DealInsightsApi/Dockerfile -t deal-insights .
-docker run -p 8000:8000 -e OPENAI_API_KEY deal-insights
+docker run -p 8000:8000 -e LLM_PROVIDER=openai -e OPENAI_API_KEY deal-insights
 ```
+
+## LLM provider
+
+Choose with `LLM_PROVIDER` (optionally override the model with `LLM_MODEL`):
+
+| Value | Cost | Needs |
+|---|---|---|
+| `github` (default) | Free tier | GitHub token (`GITHUB_TOKEN`, or `gh auth login`) |
+| `ollama` | Free, local | Ollama running with a tool-calling model, e.g. `ollama pull llama3.1` |
+| `openai` | Paid | `OPENAI_API_KEY` |
+
